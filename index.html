@@ -1,195 +1,241 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gold 15m — Kalshi Predictor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalshi Gold Dashboard</title>
 <style>
-:root{color-scheme:dark;--bg:#090d12;--panel:#121922;--line:#253241;--muted:#94a3b3;--text:#eef4fa;--gold:#e6ad32;--green:#16c784;--red:#ff5364;--amber:#f2bd50}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a24,#080b10 55%);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
-main{max-width:1050px;margin:auto;padding:24px 16px 60px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}.brand{font-size:13px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.brand b{color:var(--gold)}h1{font-size:clamp(25px,5vw,38px);margin:5px 0 0}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:rgba(18,25,34,.94);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.wide{grid-column:span 12}.half{grid-column:span 6}.third{grid-column:span 4}.label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.big{font-size:clamp(27px,5vw,42px);font-weight:750;letter-spacing:-.04em}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.metric{background:#0c1219;border:1px solid #202c39;padding:12px;border-radius:12px}.metric strong{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}.bar{height:9px;border-radius:10px;background:#25303b;overflow:hidden;display:flex;margin:12px 0 7px}.bar .up{background:var(--green)}.bar .down{background:var(--red)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{background:#202d3b;border:1px solid #34475a;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}button.primary{background:var(--gold);color:#17120a;border-color:var(--gold)}button:disabled{opacity:.5;cursor:default}.status{font-size:12px;color:var(--muted)}.status.ok{color:var(--green)}.status.err{color:var(--red)}.table{width:100%;border-collapse:collapse;margin-top:9px}.table td,.table th{text-align:left;padding:9px 6px;border-bottom:1px solid #24303d;font-size:13px}.table th{color:var(--muted);font-weight:550}.notice{background:#241d10;border:1px solid #57421b;color:#f4d99e;padding:12px 14px;border-radius:12px;font-size:13px;margin:14px 0}.small{font-size:12px;color:var(--muted)}.log{max-height:240px;overflow:auto}.signal{font-size:28px;font-weight:800}.footer{margin-top:20px;color:var(--muted);font-size:12px}
-@media(max-width:700px){.half,.third{grid-column:span 12}.metrics{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}}
+body {
+  background: #0b1120;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  padding: 16px;
+  max-width: 650px;
+  margin: auto;
+}
+h1 { color: #eab308; font-size: 25px; }
+.card {
+  background: #172033;
+  padding: 18px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.label { color: #94a3b8; font-size: 14px; }
+.value {
+  font-size: 27px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+.green { color: #4ade80; }
+.red { color: #f87171; }
+button {
+  background: #eab308;
+  color: #111827;
+  border: none;
+  padding: 14px;
+  border-radius: 10px;
+  width: 100%;
+  font-weight: bold;
+  font-size: 16px;
+}
+small { color: #94a3b8; }
 </style>
 </head>
-<body><main>
-<header class="top"><div><div class="brand"><b>●</b> Kalshi market lab</div><h1>Gold 15-minute predictor</h1><div class="sub">KXGOLD15M · read-only · refreshes every 60 seconds</div></div><div class="pill" id="feedStatus">Connecting to public feeds…</div></header>
-<div class="notice"><b>Experimental signal, not a guarantee.</b> The AI-style score below is a transparent heuristic, not a trained or statistically calibrated forecasting model. Use paper predictions only. This dashboard never places orders.</div>
-<section class="grid">
-<div class="card half">
- <div class="row"><span class="label">Current gold price · Pyth</span><span class="status" id="pythStatus">Waiting</span></div>
- <div class="big gold" id="goldPrice">—</div><div class="small" id="goldTime">No price received yet</div>
- <div class="metrics">
-  <div class="metric"><span class="label">Target</span><strong id="target">—</strong></div>
-  <div class="metric"><span class="label">Distance</span><strong id="distance">—</strong></div>
-  <div class="metric"><span class="label">Time left</span><strong id="timeLeft">—</strong></div>
-  <div class="metric"><span class="label">Market</span><strong id="marketState">—</strong></div>
- </div>
+<body>
+
+<h1>GOLD | 15 MINUTE</h1>
+<p id="status">Connecting to Kalshi...</p>
+
+<div class="card">
+  <div class="label">Current contract</div>
+  <p id="market">Loading...</p>
+  <small id="ticker"></small>
 </div>
-<div class="card half">
- <div class="row"><span class="label">Kalshi market odds</span><span class="status" id="kalshiStatus">Waiting</span></div>
- <div class="row" style="margin-top:14px"><div><div class="label green">UP / YES</div><div class="big green" id="marketUp">—</div></div><div style="text-align:right"><div class="label red">DOWN / NO</div><div class="big red" id="marketDown">—</div></div></div>
- <div class="bar"><div class="up" id="upBar" style="width:50%"></div><div class="down" id="downBar" style="width:50%"></div></div>
- <div class="small" id="spread">Bid/ask spread: —</div>
+
+<div class="card">
+  <div class="label">Time remaining</div>
+  <div class="value" id="timer">--:--</div>
 </div>
-<div class="card half">
- <div class="label">Model estimate · heuristic</div>
- <div class="signal" id="signal">WAITING FOR DATA</div>
- <div class="row" style="margin-top:12px"><span class="green">UP <b id="modelUp">—</b></span><span class="red">DOWN <b id="modelDown">—</b></span></div>
- <div class="bar"><div class="up" id="modelUpBar" style="width:50%"></div><div class="down" id="modelDownBar" style="width:50%"></div></div>
- <div class="small" id="confidence">Confidence: not available</div>
- <p class="small" id="reason">Waiting for live market and price data.</p>
+
+<div class="card">
+  <div class="label">YES bid / ask</div>
+  <div class="value green" id="yes">--</div>
 </div>
-<div class="card half">
- <div class="label">Momentum monitor</div>
- <table class="table"><tbody>
- <tr><td>1-minute price change</td><td id="change1m">—</td></tr>
- <tr><td>5-minute price change</td><td id="change5m">—</td></tr>
- <tr><td>Recent trend samples</td><td id="samples">0</td></tr>
- <tr><td>Last refresh</td><td id="lastRefresh">—</td></tr>
- </tbody></table>
- <div class="actions"><button class="primary" id="refreshBtn">Refresh now</button><button id="copyBtn">Copy AI analysis for ChatGPT</button></div>
+
+<div class="card">
+  <div class="label">NO bid / ask</div>
+  <div class="value red" id="no">--</div>
 </div>
-<div class="card wide">
- <div class="row"><span class="label">Prediction log · saved in this browser</span><button id="clearBtn">Clear log</button></div>
- <div class="small">A snapshot is recorded after each successful refresh. Outcomes remain pending until verified against Kalshi settlement.</div>
- <div class="log"><table class="table"><thead><tr><th>Time</th><th>Market</th><th>Model</th><th>UP</th><th>Gold vs target</th></tr></thead><tbody id="logRows"><tr><td colspan="5" class="muted">No predictions recorded yet.</td></tr></tbody></table></div>
+
+<div class="card">
+  <div class="label">Market-implied YES probability</div>
+  <div class="value" id="probability">--</div>
 </div>
-</section>
-<div class="footer">Sources: Kalshi public market-data API and Pyth Hermes price feed. Data may be delayed, unavailable, or blocked by browser CORS. Never interpret missing/stale data as a signal. Refresh cadence is 60 seconds while this page remains open.</div>
-</main>
+
+<div class="card">
+  <div class="label">Contract price change since last refresh</div>
+  <div class="value" id="momentum">--</div>
+</div>
+
+<div class="card">
+  <div class="label">Trading volume</div>
+  <div class="value" id="volume">--</div>
+</div>
+
+<div class="card">
+  <div class="label">Live gold spot price</div>
+  <p>Unavailable — external feed disconnected.</p>
+</div>
+
+<button onclick="loadMarket()">Refresh Now</button>
+
+<p><small id="updated">Waiting for data...</small></p>
+<p><small>
+Market prices are not independent predictions.
+Gold spot prices are not connected.
+Automatically refreshes every 60 seconds.
+</small></p>
+
 <script>
-const KALSHI='https://api.elections.kalshi.com/trade-api/v2';
-const PYTH='https://hermes.pyth.network/v2/updates/price/latest';
-const FEED='0x765d2ba906dbc32ca17cc11f5310a89e9ee1f6420508c63861f2f8ba4ee34bb2';
-const $=id=>document.getElementById(id);
-let market=null, gold=null, history=[], lastSnapshotKey='', timer=null, latest={};
-const fmt=(v,n=2)=>Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}):'—';
-const money=v=>Number.isFinite(v)?'$'+fmt(v,2):'—';
-function setStatus(id,msg,kind=''){const e=$(id);e.textContent=msg;e.className='status '+kind}
-async function getJSON(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-function targetFrom(m){
- for(const k of ['floor_strike','cap_strike','strike_price','custom_strike']){const v=Number(m?.[k]);if(Number.isFinite(v)&&v>0)return v}
- const s=[m?.title,m?.subtitle,m?.yes_sub_title,m?.no_sub_title].filter(Boolean).join(' ');
- const x=s.match(/(?:Target Price|target)\s*:\s*\$?([\d,]+(?:\.\d+)?)/i);
- return x?Number(x[1].replace(/,/g,'')):NaN;
+const API =
+"https://api.elections.kalshi.com/trade-api/v2";
+
+let closeTime = null;
+let previousPrice = null;
+let previousTicker = null;
+
+function show(id, value) {
+  document.getElementById(id).textContent = value;
 }
-async function loadMarket(){
- const data=await getJSON(KALSHI+'/markets?series_ticker=KXGOLD15M&status=open&limit=100');
- const arr=(data.markets||[]).filter(m=>m.status==='active'||m.status==='open');
- if(!arr.length)throw new Error('No open KXGOLD15M market returned');
- arr.sort((a,b)=>new Date(a.close_time||a.expiration_time)-new Date(b.close_time||b.expiration_time));
- market=arr[0];setStatus('kalshiStatus','Connected','ok');
- return market;
+
+function cents(m, field) {
+  if (m[field + "_dollars"] != null) {
+    return Number(m[field + "_dollars"]) * 100;
+  }
+  if (m[field] != null) {
+    return Number(m[field]);
+  }
+  return NaN;
 }
-async function loadGold(){
- const url=PYTH+'?ids[]='+encodeURIComponent(FEED)+'&parsed=true';
- const data=await getJSON(url);
- const p=data.parsed?.[0]?.price;
- if(!p)throw new Error('Pyth response did not include a parsed price');
- const value=Number(p.price)*Math.pow(10,Number(p.expo));
- if(!Number.isFinite(value)||value<=0)throw new Error('Invalid Pyth price');
- gold={value,time:Number(p.publish_time||Date.now()/1000),confidence:Number(p.conf||0)*Math.pow(10,Number(p.expo))};
- setStatus('pythStatus','Connected','ok');
- return gold;
+
+function formatPrice(n) {
+  return Number.isFinite(n)
+    ? n.toFixed(1) + "¢" : "--";
 }
-function quote(m){
- const bid=Number(m.yes_bid_dollars??m.yes_bid), ask=Number(m.yes_ask_dollars??m.yes_ask);
- const last=Number(m.last_price_dollars??m.last_price);
- let mid=Number.isFinite(bid)&&Number.isFinite(ask)&&bid>0&&ask>0?(bid+ask)/2:
-  (Number.isFinite(last)&&last>0?last:NaN);
- return {bid,ask,mid,spread:Number.isFinite(bid)&&Number.isFinite(ask)?ask-bid:NaN};
+
+async function loadMarket() {
+  show("status", "Connecting to Kalshi...");
+
+  try {
+    const response = await fetch(
+      API + "/markets?series_ticker=KXGOLD15M&status=open&limit=100",
+      {cache: "no-store"}
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    const markets = (data.markets || [])
+      .filter(m =>
+        new Date(m.close_time).getTime() > Date.now()
+      )
+      .sort((a, b) =>
+        new Date(a.close_time) - new Date(b.close_time)
+      );
+
+    if (!markets.length) {
+      throw new Error("No open gold contracts found");
+    }
+
+    const m = markets[0];
+
+    show("market", m.title || m.ticker);
+    show("ticker", m.ticker);
+
+    closeTime = new Date(m.close_time).getTime();
+
+    const yb = cents(m, "yes_bid");
+    const ya = cents(m, "yes_ask");
+    const nb = cents(m, "no_bid");
+    const na = cents(m, "no_ask");
+
+    show("yes",
+      formatPrice(yb) + " / " + formatPrice(ya));
+
+    show("no",
+      formatPrice(nb) + " / " + formatPrice(na));
+
+    const mid =
+      Number.isFinite(yb) &&
+      Number.isFinite(ya) &&
+      yb > 0 && ya < 100 && ya >= yb
+      ? (yb + ya) / 2
+      : NaN;
+
+    show("probability",
+      Number.isFinite(mid)
+      ? mid.toFixed(1) + "%"
+      : "Insufficient quotes");
+
+    if (
+      previousTicker === m.ticker &&
+      Number.isFinite(previousPrice) &&
+      Number.isFinite(mid)
+    ) {
+      const change = mid - previousPrice;
+      show("momentum",
+        (change > 0 ? "+" : "") +
+        change.toFixed(1) + "¢");
+    } else {
+      show("momentum", "Waiting for next refresh");
+    }
+
+    previousPrice = mid;
+    previousTicker = m.ticker;
+
+    const volume = m.volume_fp ?? m.volume;
+
+    show("volume",
+      volume != null
+      ? Number(volume).toLocaleString()
+      : "--");
+
+    show("status", "Kalshi connected");
+    show("updated",
+      "Last updated: " +
+      new Date().toLocaleTimeString());
+
+    updateTimer();
+
+  } catch (error) {
+    show("status", "Connection error: " + error.message);
+    show("updated", "Data may be stale or unavailable");
+  }
 }
-function pct(v){return Number.isFinite(v)?(v*100).toFixed(1)+'%':'—'}
-function changeAt(minutes){
- const cutoff=Date.now()-minutes*60000;
- const old=[...history].reverse().find(x=>x.t<=cutoff);
- return old?gold.value-old.v:NaN;
+
+function updateTimer() {
+  if (!closeTime) return;
+
+  const seconds = Math.max(
+    0, Math.floor((closeTime - Date.now()) / 1000)
+  );
+
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+
+  show("timer",
+    String(min).padStart(2, "0") + ":" +
+    String(sec).padStart(2, "0"));
 }
-function estimate(tgt,q,remaining){
- if(!Number.isFinite(tgt)||!gold||!Number.isFinite(q.mid))return null;
- const marketP=Math.max(.01,Math.min(.99,q.mid));
- const d=gold.value-tgt, c1=changeAt(1), c5=changeAt(5);
- // Small, bounded adjustment to market odds; not trained/calibrated.
- let momentum=0;
- if(Number.isFinite(c1))momentum+=Math.sign(c1)*Math.min(Math.abs(c1)/1.5,1)*.035;
- if(Number.isFinite(c5))momentum+=Math.sign(c5)*Math.min(Math.abs(c5)/3.5,1)*.045;
- const distance=Math.max(-.025,Math.min(.025,d/Math.max(tgt,1)*18));
- const timeFactor=Math.max(.25,Math.min(1,remaining/900));
- const pUp=Math.max(.02,Math.min(.98,marketP+(momentum+distance)*timeFactor));
- const edge=pUp-marketP;
- const dir=pUp>=.5?'UP':'DOWN';
- const strength=Math.abs(pUp-.5);
- let confidence=strength>=.25?'Moderate':strength>=.12?'Low':'Very low';
- let reasons=[];
- reasons.push(d>=0?'Gold is at/above the target':'Gold is below the target');
- if(Number.isFinite(c1))reasons.push('1m '+(c1>=0?'up ':'down ')+money(Math.abs(c1)));
- if(Number.isFinite(c5))reasons.push('5m '+(c5>=0?'up ':'down ')+money(Math.abs(c5)));
- reasons.push('Market midpoint '+pct(marketP));
- return {pUp,dir,confidence,reasons,marketP,edge,c1,c5,d};
-}
-function render(){
- if(!market||!gold)return;
- const tgt=targetFrom(market), q=quote(market);
- const close=new Date(market.close_time||market.expiration_time).getTime();
- const remain=Math.max(0,Math.floor((close-Date.now())/1000));
- $('goldPrice').textContent=money(gold.value);
- $('goldTime').textContent='Pyth publish time: '+new Date(gold.time*1000).toLocaleTimeString();
- $('target').textContent=money(tgt);
- $('distance').textContent=Number.isFinite(tgt)?(gold.value>=tgt?'+':'−')+money(Math.abs(gold.value-tgt)):'—';
- $('distance').className=gold.value>=tgt?'green':'red';
- $('timeLeft').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');
- $('marketState').textContent=market.status||'Open';
- $('marketUp').textContent=pct(q.mid);
- $('marketDown').textContent=pct(1-q.mid);
- $('upBar').style.width=(q.mid*100)+'%';$('downBar').style.width=((1-q.mid)*100)+'%';
- $('spread').textContent='YES bid / ask: '+(Number.isFinite(q.bid)?pct(q.bid):'—')+' / '+(Number.isFinite(q.ask)?pct(q.ask):'—')+' · spread '+(Number.isFinite(q.spread)?pct(q.spread):'—');
- const model=estimate(tgt,q,remain);
- if(model){
-  $('signal').textContent=model.dir;$('signal').className='signal '+(model.dir==='UP'?'green':'red');
-  $('modelUp').textContent=pct(model.pUp);$('modelDown').textContent=pct(1-model.pUp);
-  $('modelUpBar').style.width=(model.pUp*100)+'%';$('modelDownBar').style.width=((1-model.pUp)*100)+'%';
-  $('confidence').textContent='Signal strength: '+model.confidence+' · heuristic adjustment '+(model.edge>=0?'+':'')+pct(model.edge);
-  $('reason').textContent=model.reasons.join(' · ');
-  latest={ticker:market.ticker,close_time:market.close_time,target:tgt,gold:gold.value,remaining,quote:q,model};
- }else{$('signal').textContent='INSUFFICIENT DATA';$('signal').className='signal';}
- const c1=changeAt(1),c5=changeAt(5);
- $('change1m').textContent=Number.isFinite(c1)?(c1>=0?'+':'−')+money(Math.abs(c1)):'Collecting samples';
- $('change5m').textContent=Number.isFinite(c5)?(c5>=0?'+':'−')+money(Math.abs(c5)):'Collecting samples';
- $('samples').textContent=history.length;
- $('lastRefresh').textContent=new Date().toLocaleTimeString();
- $('feedStatus').textContent='LIVE · next refresh in 60s';
- $('feedStatus').style.color='var(--green)';
- const key=market.ticker+'|'+Math.floor(Date.now()/60000);
- if(key!==lastSnapshotKey&&model){
-  lastSnapshotKey=key;const logs=JSON.parse(localStorage.getItem('gold15mLog')||'[]');
-  logs.unshift({time:new Date().toLocaleString(),ticker:market.ticker,dir:model.dir,up:model.pUp,gold:gold.value,distance:gold.value-tgt});
-  localStorage.setItem('gold15mLog',JSON.stringify(logs.slice(0,200)));showLog();
- }
-}
-function showLog(){
- const logs=JSON.parse(localStorage.getItem('gold15mLog')||'[]');
- $('logRows').innerHTML=logs.length?logs.map(x=>`<tr><td>${x.time}</td><td>${x.ticker}</td><td class="${x.dir==='UP'?'green':'red'}">${x.dir}</td><td>${pct(x.up)}</td><td>${x.distance>=0?'+':'−'}${money(Math.abs(x.distance))}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No predictions recorded yet.</td></tr>';
-}
-async function refresh(){
- $('refreshBtn').disabled=true;$('feedStatus').textContent='Refreshing…';
- try{
-  await Promise.all([loadMarket(),loadGold()]);
-  history.push({t:Date.now(),v:gold.value});history=history.filter(x=>x.t>Date.now()-20*60000).slice(-1500);
-  render();
- }catch(e){
-  $('feedStatus').textContent='Feed unavailable';
-  if(!market)setStatus('kalshiStatus','Unavailable: '+e.message,'err');
-  if(!gold)setStatus('pythStatus','Unavailable: '+e.message,'err');
-  $('reason').textContent='Live data could not be loaded. Check connection or browser CORS/API access. No prediction generated from missing data.';
-  console.error(e);
- }finally{$('refreshBtn').disabled=false;}
-}
-function promptText(){
- const m=latest.model;if(!m)return 'The live dashboard has not received complete data yet. Do not invent a prediction.';
- return `Analyze this live Kalshi KXGOLD15M 15-minute gold contract snapshot. Give an independent UP/DOWN probability estimate, explain uncertainty, and say NO TRADE if evidence is weak. Do not treat market odds as ground truth. Do not invent indicators that are not supplied.\n\nMarket ticker: ${latest.ticker}\nContract close: ${latest.close_time}\nTarget: ${money(latest.target)}\nPyth gold price: ${money(latest.gold)}\nDistance from target: ${money(latest.gold-latest.target)}\nSeconds remaining: ${latest.remaining}\nKalshi YES midpoint: ${pct(latest.quote.mid)}\nYES bid/ask: ${pct(latest.quote.bid)} / ${pct(latest.quote.ask)}\nDashboard heuristic: ${m.dir}, UP ${pct(m.pUp)}, DOWN ${pct(1-m.pUp)}\nObserved 1m change: ${Number.isFinite(m.c1)?money(m.c1):'not enough samples'}\nObserved 5m change: ${Number.isFinite(m.c5)?money(m.c5):'not enough samples'}\n\nImportant: probabilities are estimates, not guarantees. Explain that this is paper analysis, not financial advice.`;
-}
-$('refreshBtn').addEventListener('click',refresh);
-$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(promptText());$('copyBtn').textContent='Copied — paste into ChatGPT';setTimeout(()=>$('copyBtn').textContent='Copy AI analysis for ChatGPT',2200)}catch(e){alert(promptText())}});
-$('clearBtn').addEventListener('click',()=>{if(confirm('Clear prediction history stored in this browser?')){localStorage.removeItem('gold15mLog');showLog()}});
-showLog();refresh();timer=setInterval(refresh,60000);
-</script></body></html>
+
+loadMarket();
+setInterval(loadMarket, 60000);
+setInterval(updateTimer, 1000);
+</script>
+
+</body>
+</html>
